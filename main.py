@@ -1,7 +1,5 @@
 import pygame
-from Barriers import SCREEN_WIDTH, Obstacle
-from Barriers import SCREEN_HEIGHT
-
+from Barriers import SCREEN_WIDTH, SCREEN_HEIGHT, BARRIER_WIDTH, Obstacle
 pygame.init()
 
 screen = pygame.display.set_mode((SCREEN_WIDTH, SCREEN_HEIGHT))

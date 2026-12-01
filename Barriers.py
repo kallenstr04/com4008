@@ -2,7 +2,6 @@ import pygame
 SCREEN_WIDTH = 800
 SCREEN_HEIGHT = 600
 BLOCK_SIZE = 3
-NUM_BARRIERS = 4
 
 class Block(pygame.sprite.Sprite):
     def __init__(self, x, y):
@@ -37,6 +36,9 @@ class Obstacle:
                     pos_x = x + column * BLOCK_SIZE
                     pos_y = y + row * BLOCK_SIZE
                     self.blocks_group.add(Block(pos_x, pos_y))
+
+
+
 
 def check_barrier_hits(bullets, obstacles):
     for bullet in bullets:

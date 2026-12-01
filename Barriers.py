@@ -1,13 +1,15 @@
 import pygame
 SCREEN_WIDTH = 800
 SCREEN_HEIGHT = 600
+BLOCK_SIZE = 3
+NUM_BARRIERS = 4
 
 class Block(pygame.sprite.Sprite):
-    def __init__(self):
+    def __init__(self, x, y):
         super().__init__()
-        self.image = pygame.Surface((3,3))
+        self.image = pygame.Surface((BLOCK_SIZE, BLOCK_SIZE))
         self.image.fill((243,216,63))
-        self.rect = self.image.get_rect()
+        self.rect = self.image.get_rect(topleft=(x, y))
 
 grid = [
 [0,0,0,0,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,0,0,0,0],
@@ -23,6 +25,7 @@ grid = [
 [1,1,1,1,1,1,0,0,0,0,0,0,0,0,0,0,0,1,1,1,1,1,1],
 [1,1,1,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,1,1,1,1,1],
 [1,1,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,1,1,1]]
+
 
 class Obstacle:
     def __init__(self,x,y):
@@ -51,8 +54,8 @@ num_barriers = 3
 barrier_y = SCREEN_HEIGHT - 150
 gap = (SCREEN_WIDTH - (num_barriers * BARRIER_WIDTH)) // (num_barriers + 1  )
 
-obstacles = gap + []
+barriers = []
 for i in range(num_barriers):
-    x = gap + i * (BARRIER_WIDTH + gap)
-    obstacles.append(Obstacle(x, barrier_y))
-obstacles = []
+    barrier_x = gap + i * (BARRIER_WIDTH + gap)
+    barrier = Obstacle(barrier_x, barrier_y)
+    barriers.append(barrier)

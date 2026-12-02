@@ -37,26 +37,12 @@ class Obstacle:
                     pos_y = y + row * BLOCK_SIZE
                     self.blocks_group.add(Block(pos_x, pos_y))
 
+# This section of code below is meant to allow the barriers to be chipped away when hit by a laser.
 
-
-
-def check_barrier_hits(bullets, obstacles):
-    for bullet in bullets:
+def check_barrier_hits(lasers, obstacles):
+    for laser in lasers:
         for obstacle in obstacles:
-            hits = pygame.sprite.spritecollide(bullet, obstacle.blocks_group, True)
+            hits = pygame.sprite.spritecollide(laser, obstacle.blocks_group, True)
             if hits:
-                bullet.kill()
+                laser.kill()
                 break
-
-BLOCK_SIZE = 3
-BARRIER_WIDTH = len(grid[0]) * BLOCK_SIZE
-
-num_barriers = 3
-barrier_y = SCREEN_HEIGHT - 150
-gap = (SCREEN_WIDTH - (num_barriers * BARRIER_WIDTH)) // (num_barriers + 1  )
-
-barriers = []
-for i in range(num_barriers):
-    barrier_x = gap + i * (BARRIER_WIDTH + gap)
-    barrier = Obstacle(barrier_x, barrier_y)
-    barriers.append(barrier)

@@ -35,29 +35,40 @@ OCTOPUS_PATTERN = [
     "X.X.....X.X",
 ]
 
-    #now we make the patterns into images/surfaces and create the surface to draw them on.
 
-def make_alien_image(pattern,colour,pixel_size=3):  #turns my patterns inta a picture/surface
-    width = len(pattern[0]) * pixel_size   #how many characters in the first row 11x3 33 pixels wide
+#now we make the patterns into images/surfaces and create the surface to draw them on.
+def make_alien_image(pattern, colour, pixel_size=3):  #turns my patterns inta a picture/surface
+    width = len(pattern[0]) * pixel_size  #how many characters in the first row 11x3 33 pixels wide
     height = len(pattern) * pixel_size  #how many rows 8x3 24 pixels tall
-    image = pygame.Surface((width,height))  #creating a surface to draw on
-    image.set_colorkey((0,0,0))  #makes the black pixels transparent
+    image = pygame.Surface((width, height))  #creating a surface to draw on
+    image.set_colorkey((0, 0, 0))  #makes the black pixels transparent
 
-
-    for row, line in enumerate(pattern):   #gives us the row number and the string of characters in that row
-        for column, character in enumerate(line):   #goes through each character in the string
+    for row, line in enumerate(pattern):  #gives us the row number and the string of characters in that row
+        for column, character in enumerate(line):  #goes through each character in the string
             if character == "X":
-                square = (column * pixel_size, row * pixel_size, pixel_size, pixel_size)  #x,y,width,height of the square 
+                square = (column * pixel_size, row * pixel_size, pixel_size, pixel_size)  #x,y,width,height of the square
                 pygame.draw.rect(image, colour, square)  #draws a rectangle on the surface at the position of the square
 
     return image  #hands the finished picture/surface back to the caller
 
 
-
-
-class Invader(pygame.sprite.Sprite):
+class Invader(pygame.sprite.Sprite):  #one alien, its a sprite so it can go in a group
     def __init__(self, image, position, points):
-        super().__init__()
-        self.image = image
-        self.rect = image.get_rect(topleft=position)
-        self.points = points
+        super().__init__()  #sets up the sprite part so groups can use it
+        self.image = image  #the picture/surface of the alien from make_alien_image
+        self.rect = image.get_rect(topleft=position)  #the rectangle that defines the alien's position and size
+        self.points = points  #the number of points the alien is worth
+
+
+def create_fleet(row_designs, columns, origin, gap):  #builds a whole grid of aliens
+    fleet = pygame.sprite.Group()  #empty group to hold all the aliens
+    origin_x, origin_y = origin  #where the top left alien will start
+    gap_x, gap_y = gap  #space between aliens in x and y direction
+
+    for row, (image, points) in enumerate(row_designs):  #goes through each row design
+        for column in range(columns):  #goes through each column
+            x = origin_x + column * (image.get_width() + gap_x)  #calculate the x position
+            y = origin_y + row * (image.get_height() + gap_y)  #calculate the y position
+            fleet.add(Invader(image, (x, y), points))  #adds a new Invader to the fleet at the calculated position
+    return fleet
+

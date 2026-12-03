@@ -1,25 +1,54 @@
-import pygame
+import pygame  #the game library
 
-from aliens import Invader, SQUID_PATTERN, make_alien_image
 
-pygame.init()
+from aliens import (
+    CRAB_PATTERN,
+    OCTOPUS_PATTERN,
+    SQUID_PATTERN,
+    create_fleet,
+    make_alien_image,
+)
 
-screen = pygame.display.set_mode((800, 600))
-pygame.display.set_caption("Space Invaders")
-clock = pygame.time.Clock()
 
-squid_image = make_alien_image(SQUID_PATTERN, (255, 80, 200))  # pink squid to test it
+WIDTH = 800  #width of the game window
+HEIGHT = 600  #height of the game window
+FPS = 60  #frames per second
+BACKGROUND = (0, 0, 0)  #black background
 
-running = True
 
-while running:
-    for event in pygame.event.get():
-        if event.type == pygame.QUIT:
-            running = False
+def main():  #all game code goes in here
+    pygame.init()  #starts pygame
+    screen = pygame.display.set_mode((WIDTH, HEIGHT))  #creates the game window
+    pygame.display.set_caption("Space Invaders")  #sets the title of the window
+    clock = pygame.time.Clock()  #creates a clock to control the frame rate
 
-    screen.fill((0, 0, 0))
-    screen.blit(squid_image, (100, 100))  # draw it at x=100, y=100
-    pygame.display.flip()
-    clock.tick(60)
+    squid_image = make_alien_image(SQUID_PATTERN, (255, 80, 200))  #creates the squid alien image
+    crab_image = make_alien_image(CRAB_PATTERN, (200, 255, 80))  #creates the crab alien image
+    octopus_image = make_alien_image(OCTOPUS_PATTERN, (80, 200, 255))  #creates the octopus alien image
 
-pygame.quit()
+    row_designs = [
+        (squid_image, 30),  #top row is squids, each one worth 30 points
+        (crab_image, 20),  #2 rows of crabs worth 20 points
+        (crab_image, 20),
+        (octopus_image, 10),  #2 rows of octopus worth 10 points at the bottom
+        (octopus_image, 10),
+    ]
+
+    invaders = create_fleet(row_designs, columns=11, origin=(60, 60), gap=(15, 15))  #5 rows of aliens, 11 columns, starting at (60, 60) with a gap of (15, 15) between them so 55 aliens
+
+    running = True  #sets the game to running
+    while running:  #game loop
+        for event in pygame.event.get():  #checks everything that happened (keys, mouse, closing)
+            if event.type == pygame.QUIT:  #clicked the X
+                running = False
+
+        screen.fill(BACKGROUND)  #wipe the screen black
+        invaders.draw(screen)  #the group draws all 55 aliens in one go
+        pygame.display.flip()  #show what we drew
+        clock.tick(FPS)  #wait so it runs at 60 fps
+
+    pygame.quit()  #close pygame properly
+
+
+if __name__ == "__main__":  #only starts if main.py is run directly, not imported
+    main()  #run the game

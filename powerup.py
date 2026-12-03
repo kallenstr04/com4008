@@ -1,7 +1,7 @@
 import random  
 import pygame  
 
-WIDTH, HEIGHT = 600, 700  
+WIDTH, HEIGHT = 800, 600  
 
 
 class PowerUp:

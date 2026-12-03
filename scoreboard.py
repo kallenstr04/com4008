@@ -8,7 +8,8 @@ class Scoreboard: # class for the object
         self.font = pygame.font.SysFont("arial" , 15) 
 
     def alien_shot(self, points):
-        self.score += points # add alien's points onto the scoreboard
+        if points > 0: # only add positive points, ignore bad values
+            self.score += points # add alien's points onto the scoreboard
 
     def draw(self , screen): # draws score given on the screen
         text = self.font.render(f"Score: {self.score} ", True, (255, 255, 255 )) # turn score to text

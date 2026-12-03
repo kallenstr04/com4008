@@ -8,8 +8,8 @@ class Scoreboard: # class for the object
         self.points_per_alien = points_per_alien # remember how many points each alien is worth
         self.font = pygame.font.SysFont("arial" , 15) 
 
-    def alien_shot(self):
-        self.score += self.points_per_alien # add alien's points onto the scoreboard
+    def alien_shot(self, points):
+        self.score += points # add alien's points onto the scoreboard
 
     def draw(self , screen): # draws score given on the screen
         text = self.font.render(f"Score: {self.score} ", True, (255, 255, 255 )) # turn score to text
@@ -17,7 +17,7 @@ class Scoreboard: # class for the object
 
 def main(): # main function which runs program
     pygame.init()
-    screen = pygame.display.set_mode((600, 700))
+    screen = pygame.display.set_mode((800, 600))
     pygame.display.set_caption("Scoreboard") # Sets the title
     clock = pygame.time.Clock()
 

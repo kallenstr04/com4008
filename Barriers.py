@@ -46,3 +46,4 @@ def check_barrier_hits(lasers, obstacles):
             if hits:
                 laser.kill()
                 break
+# added code to main.py which allowed the barriers to spwan 4 of them and space them out evenly across the screen.

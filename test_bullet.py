@@ -14,20 +14,20 @@ player = Player(380, 540)
 bullets = []          # the player's bullets
 enemy_bullets = []    # bullets that can hurt the player
 lives = 3
-last_shot_time = -SHOT_DELAY
+last_shot_time = -SHOT_DELAY  # allows the player to shoot immediately
 invincible_until = 0
 game_over = False
 
-# ---- TEST ONLY: a target to shoot at, replace with your colleague's enemies ----
+# A test target box to see if the collision is working. 
 target = pygame.Rect(380, 80, 40, 30)
 target_flash_until = 0
-last_test_fire = 0
+last_test_fire = 0 
 
 running = True
 while running:
     now = pygame.time.get_ticks()
 
-    # ---- input ----
+    
     for event in pygame.event.get():
         if event.type == pygame.QUIT:
             running = False
@@ -45,25 +45,25 @@ while running:
             game_over = False
 
     if not game_over:
-        # ---- movement ----
+        # the movement and collision code is only run if the game is not over
         player.update()
         for b in bullets:
             b.update()
         for b in enemy_bullets:
             b.update()
 
-        # ---- TEST ONLY: the target fires a bullet straight down ----
+        # test target fires bullets at the player 
         if now - last_test_fire >= TEST_FIRE_DELAY:
             enemy_bullets.append(Bullet(target.centerx - 2, target.bottom, speed=5, color=(255, 80, 80)))
             last_test_fire = now
 
-        # ---- collision: player bullets hit the target ----
+        # the players bullets hit the target 
         for b in bullets[:]:
             if b.rect.colliderect(target):
                 bullets.remove(b)
                 target_flash_until = now + 150   # flash to show the hit
 
-        # ---- collision: enemy bullets hit the player ----
+        # the bullets form the target that are fired hit the player. If he/she is not invincible
         if now >= invincible_until:
             for b in enemy_bullets:
                 if b.rect.colliderect(player.rect):
@@ -76,11 +76,11 @@ while running:
                         game_over = True
                     break
 
-        # ---- remove bullets that left the screen ----
+        # this remopves the bullets that have gone off the screen
         bullets = [b for b in bullets if b.rect.bottom > 0]
         enemy_bullets = [b for b in enemy_bullets if b.rect.top < 600]
 
-    # ---- drawing ----
+    # This paints the whole screen black. 
     screen.fill((0, 0, 0))
 
     # the player flashes while protected after respawning

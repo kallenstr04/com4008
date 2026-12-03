@@ -10,14 +10,14 @@ class Bullet:
     def update(self):  # moves the bullet
         self.rect.y += self.speed
 
-    def draw(self, screen):  # draws the bullet as a rectangle
+    def draw(self, screen):  # draws the bullet as a rectangl
         pygame.draw.rect(screen, self.color, self.rect)
 
 
 class Player:
-    def __init__(self, x, y):  # x, y is the top-left corner of the player
-        self.rect = pygame.Rect(x, y, 40, 30)  # invisible box around the ship
-        self.speed = 5  # how many pixels it moves each frame
+    def __init__(self, x, y):  # x, y is the top left corner of the player
+        self.rect = pygame.Rect(x, y, 40, 30)  # invisible box around the the player
+        self.speed = 5  # how many pixels it moves each frame 
 
     def update(self):  # moves the player with the arrow keys or A/D
         keys = pygame.key.get_pressed()
@@ -40,4 +40,4 @@ class Player:
             (r.left, r.bottom),         # left wing tip
         ]
         pygame.draw.polygon(screen, (0, 200, 255), ship_shape)  # blue body
-        pygame.draw.rect(screen, (255, 150, 0), (r.centerx - 3, r.bottom - 10, 6, 6))  # orange engine
+        pygame.draw.rect(screen, (255, 150, 0), (r.centerx - 3, r.bottom - 10, 6, 6))  # orange 

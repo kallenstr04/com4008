@@ -1,5 +1,5 @@
 import pygame
-from player import Bullet
+from player import Bullet, Player, make_ship_image
 WIDTH = 800
 HEIGHT = 600
 FPS = 60
@@ -13,6 +13,7 @@ def main():
     screen_rect = screen.get_rect()
     player_bullets = pygame.sprite.Group()  # a group to hold all the bullets, so we can update and draw them all at once
     elapsed = 0
+    player = Player(make_ship_image(), (WIDTH // 2, HEIGHT - 40))  # create a player in the middle of the screen, 40 pixels from the bottom
 
 
     running = True
@@ -21,13 +22,20 @@ def main():
             if event.type == pygame.QUIT:
                 running = False 
             elif event.type ==pygame.KEYDOWN and event.key == pygame.K_SPACE:
-                player_bullets.add(Bullet(WIDTH // 2, HEIGHT - 40))
-
+                player_bullets.add(Bullet(player.rect.centerx, player.rect.top))  # create a bullet at the top of the player and add it to the group
+        keys = pygame.key.get_pressed()
+        direction = 0
+        if keys[pygame.K_LEFT] or keys[pygame.K_a]:
+            direction -= 1
+        if keys[pygame.K_RIGHT] or keys[pygame.K_d]:
+            direction += 1
+        player.move(direction, elapsed, screen_rect)  # move the player left or right based on the direction and elapsed time
         player_bullets.update(elapsed, screen_rect)  # update all the bullets in the group
 
 
         screen.fill(BACKGROUND)
         player_bullets.draw(screen)  # draw all the bullets in the group
+        screen.blit(player.image, player.rect)  # draw the player
         pygame.display.flip()
         elapsed = clock.tick(FPS) / 1000  # convert milliseconds to seconds
 

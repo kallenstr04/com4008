@@ -3,9 +3,8 @@ import pygame # loads pygame library
 class Scoreboard: # class for the object
     """Tracks the score and draws it in the top left corner , font size 15."""
 
-    def __init__(self, points_per_alien = 10): 
+    def __init__(self):
         self.score = 0 # score starts at 0
-        self.points_per_alien = points_per_alien # remember how many points each alien is worth
         self.font = pygame.font.SysFont("arial" , 15) 
 
     def alien_shot(self, points):

@@ -5,6 +5,21 @@ HEIGHT = 600
 FPS = 60
 BACKGROUND = (0, 0, 0)  # black
 
+class Target(pygame.sprite.Sprite):   # a grey 40 by 30 sprite that stand in front of an invader it has 'image' and 'rect' so pygame can draw it.
+     def __init__(self, x, y):
+         super().__init__()
+         self.image = pygame.Surface((40, 30))
+         self.image.fill((120, 120, 120))  # yellow
+         self.rect = self.image.get_rect(topleft=(x, y))  #places the target by its top left corner
+         self.points = 10  # points for hitting this target
+
+
+def create_targets():  #makes a group of 5 targets in a row 
+    targets = pygame.sprite.Group() 
+    for x in range(200, 600, 80):  # create targets in a row
+        targets.add(Target(x, 80))
+    return targets
+
 def main():
     pygame.init()
     screen = pygame.display.set_mode((WIDTH,HEIGHT))
@@ -18,6 +33,8 @@ def main():
     enemy_fire_delay = 1500 #test enemy fires every 1.5 seconds only for testing
     last_enemy_shot = 0
     font = pygame.font.Font(None, 36)  # create a font for displaying lives once, not every frame, None means pygames built in font at size 36
+    invaders = create_targets()
+    score = 0  # initialize the score to 0
 
 
     running = True
@@ -36,6 +53,9 @@ def main():
                  alien_bullets.empty()  # remove all alien bullets when the game is reset
                  last_enemy_shot = now  # reset the last enemy shot time when the game is reset
 
+                 invaders = create_targets()
+                 score = 0
+
         if not player.is_game_over():
             keys = pygame.key.get_pressed()
             direction = 0
@@ -44,7 +64,10 @@ def main():
             if keys[pygame.K_RIGHT] or keys[pygame.K_d]:
                 direction += 1
             player.move(direction, elapsed, screen_rect)  # move the player left or right based on the direction and elapsed time
-            player_bullets.update(elapsed, screen_rect)  # update all the bullets in the group
+            player_bullets.update(elapsed, screen_rect)  # update all the bullets in the group\
+            hits = pygame.sprite.groupcollide(invaders, player_bullets, True, True)
+            for invader in hits:
+                 score += invader.points
 
             if now - last_enemy_shot >= enemy_fire_delay:
                 alien_bullets.add(Bullet(player.rect.centerx, 20, speed=300, colour=(255, 80, 90)))  # create a bullet at the top of the player, moving downwards
@@ -57,11 +80,12 @@ def main():
 
 
         screen.fill(BACKGROUND)
+        invaders.draw(screen)
         player_bullets.draw(screen)  # draw all the bullets in the group 
         if not player.is_game_over() and (not player.is_protected(now) or (now // 100) % 2 == 0): # blink the player sprite if protected going on and off every 100 milliseconds
             screen.blit(player.image, player.rect)  # draw the player sprite
         alien_bullets.draw(screen)  # draw all the alien bullets in the group
-        lives_text = font.render(f"Lives: {player.lives}", True, (255, 255, 255))  # render the lives text in white, it turns the text into a picture and true makes the edges smooth
+        lives_text = font.render(f"Lives: {player.lives} Score: {score}", True, (255, 255, 255))  # render the lives text in white, it turns the text into a picture and true makes the edges smooth
         screen.blit(lives_text, (10, 10))  # draw the lives text at the top left corner
         if player.is_game_over():
                     text = font.render("GAME OVER - press R to restart", True, (255, 255, 0))  # render the game over text in yellow

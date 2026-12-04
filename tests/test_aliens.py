@@ -1,7 +1,7 @@
 import pygame
 import pytest
 
-from aliens import Invader, create_fleet  #brings my code from aliens.py into this file so I can test it
+from aliens import FleetController, Invader, create_fleet  #brings my code from aliens.py into this file so I can test it
 
 
 @pytest.fixture  #tells pytest this makes something the tests can use
@@ -34,3 +34,48 @@ def test_each_row_gets_its_own_points(image):
 
     assert top_row == [30, 30]  #both top aliens should be worth 30
     assert bottom_row == [10, 10]  #both bottom aliens should be worth 10
+
+
+def test_fleet_moves_right_away_from_edge(image, screen_rect):
+    invader = Invader(image, (100, 80), 10)  #create a single alien at x=100, y=80
+    fleet = FleetController(pygame.sprite.Group(invader), speed=70, drop=18)  #create a fleet controller with that alien, speed 70 pixels per second, drop 18 pixels when it hits the edge
+
+    fleet.update(elapsed=1.0, screen_rect=screen_rect)  #simulate 1 second of time passing
+
+    assert invader.rect.x == 170  #the alien should have moved right by 70 pixels (100 + 70 = 170)
+    assert invader.rect.y == 80  #didnt drop down yet, still at y=80
+
+
+def test_fleet_reverses_and_drops_at_right_edge(image, screen_rect):  #boundry
+    invader = Invader(image, (460, 80), 10)  #create a single alien at x=460, y=80
+    fleet = FleetController(pygame.sprite.Group(invader), speed=70, drop=18)  #create a fleet controller with that alien, speed 70 pixels per second, drop
+    fleet.update(elapsed=1.0, screen_rect=screen_rect)  #simulate 1 second of time passing
+
+    assert fleet.direction == -1  #the fleet should have reversed direction to left
+    assert invader.rect.y == 98  #the alien should have dropped down by 18 pixels (80 + 18 = 98)
+    assert invader.rect.x == 460  #the alien should not have moved horizontally since it hit the edge
+
+
+def test_fleet_reverses_at_left_edge(image, screen_rect):  #boundary
+    invader = Invader(image, (10, 80), 10)
+    fleet = FleetController(pygame.sprite.Group(invader), speed=70, drop=18)
+    fleet.direction = -1  #start it going left
+
+    fleet.update(elapsed=1.0, screen_rect=screen_rect)
+
+    assert fleet.direction == 1
+    assert invader.rect.y == 98
+
+
+def test_fleet_still_turns_when_outside_invader_is_shot(image, screen_rect):  #boundary
+    inner = Invader(image, (400, 80), 10)
+    outer = Invader(image, (460, 80), 10)
+    fleet = FleetController(pygame.sprite.Group(inner, outer), speed=50, drop=18)
+    outer.kill()  #pretend the player shot the outside one
+
+    fleet.update(elapsed=1.0, screen_rect=screen_rect)
+
+    #the inner alien has room now so it keeps going right
+    assert fleet.direction == 1
+    assert inner.rect.x == 450
+

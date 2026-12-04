@@ -12,7 +12,7 @@ class PowerUp(pygame.sprite.Sprite):
 
     def __init__(self):
         super().__init__()  # sets up the Sprite part
-        self.image = pygame.Surface((self.SIZE, self.SIZE))  # blank square picture
+        self.image = pygame.Surface((self.SIZE, self.SIZE))  # square picture
         self.image.fill((30, 30, 30))
         pygame.draw.rect(self.image, (255, 215, 0), self.image.get_rect(), 2)  # gold border
         cx = self.SIZE // 2  # middle of the box
@@ -25,7 +25,7 @@ class PowerUp(pygame.sprite.Sprite):
         self.y = 0.0  # exact height, kept as a decimal
 
     def update(self, elapsed, screen_rect):
-        self.y += self.SPEED * elapsed  # fall by speed x time
+        self.y += self.SPEED * elapsed  # fall speed
         self.rect.y = int(self.y)
         if self.rect.top > screen_rect.bottom:  # fallen past the bottom
             self.kill()  # remove from every group

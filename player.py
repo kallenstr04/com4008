@@ -32,9 +32,21 @@ class Player(pygame.sprite.Sprite): #Player is a sprite
         self.rect = self.image.get_rect(center=centre)
         self.speed = speed
         self._x = float(self.rect.x) # keeps the exact left/right position 
+        self.shot_delay = 400 # milliseconds between shots
+        self.last_shot_time = -self.shot_delay  # so the player can shoot immediately
 
     def move(self, direction, elapsed, screen_rect): #moves the player left or right by speed *time
         self._x += direction * self.speed *elapsed
         self.rect.x = round(self._x)
         self.rect.clamp_ip(screen_rect)
         self._x = float(self.rect.x)  # keep the exact position in sync with the rect
+
+
+    def can_shoot(self, now):
+        return now - self.last_shot_time >= self.shot_delay
+
+    def shoot(self, now):
+        if not self.can_shoot(now):
+            return None
+        self.last_shot_time = now
+        return Bullet(self.rect.centerx, self.rect.top)  # create a bullet at the top of the player

@@ -18,11 +18,14 @@ def main():
 
     running = True
     while running:
+        now = pygame.time.get_ticks()  # get the current time in milliseconds
         for event in pygame.event.get():
             if event.type == pygame.QUIT:
                 running = False 
             elif event.type ==pygame.KEYDOWN and event.key == pygame.K_SPACE:
-                player_bullets.add(Bullet(player.rect.centerx, player.rect.top))  # create a bullet at the top of the player and add it to the group
+                bullet = player.shoot(now) # Gives back either a new buller or none if its too soon
+                if bullet: #is true for bullet and false for none, so only a real bullet gets added to the group
+                    player_bullets.add(bullet)
         keys = pygame.key.get_pressed()
         direction = 0
         if keys[pygame.K_LEFT] or keys[pygame.K_a]:

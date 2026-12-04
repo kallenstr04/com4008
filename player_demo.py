@@ -26,39 +26,49 @@ def main():
         for event in pygame.event.get():
             if event.type == pygame.QUIT:
                 running = False 
-            elif event.type ==pygame.KEYDOWN and event.key == pygame.K_SPACE:
+            elif event.type ==pygame.KEYDOWN and event.key == pygame.K_SPACE and not player.is_game_over():
                 bullet = player.shoot(now) # Gives back either a new buller or none if its too soon
                 if bullet: #is true for bullet and false for none, so only a real bullet gets added to the group
                     player_bullets.add(bullet)
-        keys = pygame.key.get_pressed()
-        direction = 0
-        if keys[pygame.K_LEFT] or keys[pygame.K_a]:
-            direction -= 1
-        if keys[pygame.K_RIGHT] or keys[pygame.K_d]:
-            direction += 1
-        player.move(direction, elapsed, screen_rect)  # move the player left or right based on the direction and elapsed time
-        player_bullets.update(elapsed, screen_rect)  # update all the bullets in the group
+            elif event.type == pygame.KEYDOWN and event.key == pygame.K_r and player.is_game_over():
+                 player = Player(make_ship_image(), (WIDTH // 2, HEIGHT - 40))  # reset the player when R is pressed and the game is over
+                 player_bullets.empty()  # remove all bullets when the game is reset\
+                 alien_bullets.empty()  # remove all alien bullets when the game is reset
+                 last_enemy_shot = now  # reset the last enemy shot time when the game is reset
 
-        if now - last_enemy_shot >= enemy_fire_delay:
-            alien_bullets.add(Bullet(player.rect.centerx, 20, speed=300, colour=(255, 80, 90)))  # create a bullet at the top of the player, moving downwards
-            last_enemy_shot = now  # update the last shot time
-        alien_bullets.update(elapsed, screen_rect)  # update all the alien bullets in the group
+        if not player.is_game_over():
+            keys = pygame.key.get_pressed()
+            direction = 0
+            if keys[pygame.K_LEFT] or keys[pygame.K_a]:
+                direction -= 1
+            if keys[pygame.K_RIGHT] or keys[pygame.K_d]:
+                direction += 1
+            player.move(direction, elapsed, screen_rect)  # move the player left or right based on the direction and elapsed time
+            player_bullets.update(elapsed, screen_rect)  # update all the bullets in the group
 
-        if not player.is_protected(now):
-            if pygame.sprite.spritecollide(player, alien_bullets, True): #checks the one player sprite against every aline bullet
-                player.lose_life(now)  # lose a life and respawn if possible
+            if now - last_enemy_shot >= enemy_fire_delay:
+                alien_bullets.add(Bullet(player.rect.centerx, 20, speed=300, colour=(255, 80, 90)))  # create a bullet at the top of the player, moving downwards
+                last_enemy_shot = now  # update the last shot time
+            alien_bullets.update(elapsed, screen_rect)  # update all the alien bullets in the group
+
+            if not player.is_protected(now):
+                if pygame.sprite.spritecollide(player, alien_bullets, True): #checks the one player sprite against every aline bullet
+                    player.lose_life(now)  # lose a life and respawn if possible
 
 
         screen.fill(BACKGROUND)
         player_bullets.draw(screen)  # draw all the bullets in the group 
-        if not player.is_protected(now) or (now // 100) % 2 == 0:  # blink the player sprite if protected going on and off every 100 milliseconds
+        if not player.is_game_over() and (not player.is_protected(now) or (now // 100) % 2 == 0): # blink the player sprite if protected going on and off every 100 milliseconds
             screen.blit(player.image, player.rect)  # draw the player sprite
         alien_bullets.draw(screen)  # draw all the alien bullets in the group
         lives_text = font.render(f"Lives: {player.lives}", True, (255, 255, 255))  # render the lives text in white, it turns the text into a picture and true makes the edges smooth
         screen.blit(lives_text, (10, 10))  # draw the lives text at the top left corner
+        if player.is_game_over():
+                    text = font.render("GAME OVER - press R to restart", True, (255, 255, 0))  # render the game over text in yellow
+                    screen.blit(text, text.get_rect(center=screen_rect.center))  # draw the game over text in the center of the screen
         pygame.display.flip()
         elapsed = clock.tick(FPS) / 1000  # convert milliseconds to seconds
-
+        
 
     pygame.quit()
 

@@ -14,6 +14,10 @@ def main():
     player_bullets = pygame.sprite.Group()  # a group to hold all the bullets, so we can update and draw them all at once
     elapsed = 0
     player = Player(make_ship_image(), (WIDTH // 2, HEIGHT - 40))  # create a player in the middle of the screen, 40 pixels from the bottom
+    alien_bullets = pygame.sprite.Group()  # use the same name as Kon's group, so the hit line will be identical in the real game
+    enemy_fire_delay = 1500 #test enemy fires every 1.5 seconds only for testing
+    last_enemy_shot = 0
+    font = pygame.font.Font(None, 36)  # create a font for displaying lives once, not every frame, None means pygames built in font at size 36
 
 
     running = True
@@ -35,10 +39,23 @@ def main():
         player.move(direction, elapsed, screen_rect)  # move the player left or right based on the direction and elapsed time
         player_bullets.update(elapsed, screen_rect)  # update all the bullets in the group
 
+        if now - last_enemy_shot >= enemy_fire_delay:
+            alien_bullets.add(Bullet(player.rect.centerx, 20, speed=300, colour=(255, 80, 90)))  # create a bullet at the top of the player, moving downwards
+            last_enemy_shot = now  # update the last shot time
+        alien_bullets.update(elapsed, screen_rect)  # update all the alien bullets in the group
+
+        if not player.is_protected(now):
+            if pygame.sprite.spritecollide(player, alien_bullets, True): #checks the one player sprite against every aline bullet
+                player.lose_life(now)  # lose a life and respawn if possible
+
 
         screen.fill(BACKGROUND)
-        player_bullets.draw(screen)  # draw all the bullets in the group
-        screen.blit(player.image, player.rect)  # draw the player
+        player_bullets.draw(screen)  # draw all the bullets in the group 
+        if not player.is_protected(now) or (now // 100) % 2 == 0:  # blink the player sprite if protected going on and off every 100 milliseconds
+            screen.blit(player.image, player.rect)  # draw the player sprite
+        alien_bullets.draw(screen)  # draw all the alien bullets in the group
+        lives_text = font.render(f"Lives: {player.lives}", True, (255, 255, 255))  # render the lives text in white, it turns the text into a picture and true makes the edges smooth
+        screen.blit(lives_text, (10, 10))  # draw the lives text at the top left corner
         pygame.display.flip()
         elapsed = clock.tick(FPS) / 1000  # convert milliseconds to seconds
 

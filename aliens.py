@@ -74,9 +74,10 @@ def create_fleet(row_designs, columns, origin, gap):  #builds a whole grid of al
 
 
 class FleetController:  #it controls the movement of the whole fleet of aliens
-    def __init__(self, invaders, speed=30):
+    def __init__(self, invaders, speed=30, drop=15):
         self.invaders = invaders  #the group of aliens to control
-        self.speed = speed  #how fast the fleet moves 
+        self.speed = speed  #how fast the fleet moves
+        self.drop = drop  #how far the fleet drops down when it hits the edge 
         self.direction = 1  #1 means moving right, -1 means moving left
         self._remainder = 0.0  #leftover bit of pixel from last frame 
 
@@ -90,6 +91,8 @@ class FleetController:  #it controls the movement of the whole fleet of aliens
         if left + movement < screen_rect.left or right + movement > screen_rect.right:  #if the fleet would go off the screen
             self.direction *= -1  #reverse direction
             self._remainder = 0.0  #reset the remainder since we are changing direction
+            for invader in self.invaders:  #move every alien down
+                invader.rect.y += self.drop
         else:
             for invader in self.invaders:  #move each alien by the calculated movement
                 invader.rect.x += movement

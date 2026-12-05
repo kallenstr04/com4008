@@ -117,10 +117,15 @@ class FleetController:  #it controls the movement of the whole fleet of aliens
             for invader in self.invaders:  #move each alien by the calculated movement
                 invader.rect.x += movement
 
-    def fire(self, bullet_image):  #makes a random alien shoot a bullet
+    def fire(self, bullet_image):  #makes an alien shoot a bullet
         if not self.invaders:  #no aliens left so nobody can shoot
             return None  #give back nothing
 
-        shooter = random.choice(self.invaders.sprites())  #pick any alien, sprites() turns the group into a list
-        return AlienBullet(bullet_image, shooter.rect.midbottom)  #new bullet coming out the bottom middle of that alien
+        #pick a random alien, then swap it for the lowest one in its column
+        #so the bullet doesnt come out through the other aliens
+        shooter = random.choice(self.invaders.sprites())
+        for invader in self.invaders:  #check every alien
+            if invader.rect.x == shooter.rect.x and invader.rect.bottom > shooter.rect.bottom:  #same column but lower down
+                shooter = invader  #this one is lower so it shoots instead
 
+        return AlienBullet(bullet_image, shooter.rect.midbottom)  #bullet comes out the bottom middle of the lowest alien

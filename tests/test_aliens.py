@@ -1,5 +1,6 @@
 import pygame
 import pytest
+import random
 
 from aliens import AlienBullet,FleetController, Invader, create_fleet  #brings my code from aliens.py into this file so I can test it
 
@@ -100,3 +101,14 @@ def test_bullet_removed_when_off_screen(screen_rect):  #boundary
     bullet.update(elapsed=1.0, screen_rect=screen_rect)  #1 second later its way past the bottom
 
     assert len(bullets) == 0  #it should have killed itself so the group is empty
+
+def test_fire_comes_from_lowest_alien_in_column(image):  #normal
+    top = Invader(image, (100, 50), 30)  #an alien at the top of the column
+    bottom = Invader(image, (100, 100), 10)  #an alien under it in the same column
+    fleet = FleetController(pygame.sprite.Group(top, bottom))
+    random.seed(1)  #makes the random pick the same every time so the test always does the same thing
+
+    bullet = fleet.fire(pygame.Surface((4, 12)))
+
+    assert bullet.rect.top == bottom.rect.bottom  #bullet starts at the bottom of the lower alien
+    assert bullet.rect.centerx == bottom.rect.centerx  #and in the middle of it

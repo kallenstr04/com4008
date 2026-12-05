@@ -46,6 +46,12 @@ def main():  #all game code goes in here
             if event.type == pygame.QUIT:  #clicked the X
                 running = False
 
+            #TEST ONLY click an alien to kill it, until adrians bullets are joined in
+            if event.type == pygame.MOUSEBUTTONDOWN:  #a mouse click happened
+                for invader in invaders:  #check every alien
+                    if invader.rect.collidepoint(event.pos):  #was the click inside this alien
+                        invader.kill()  #takes it out of the group so its not drawn or moved anymore
+
         fleet.update(elapsed, screen_rect)  #move the fleet
 
         screen.fill(BACKGROUND)  #wipe the screen black

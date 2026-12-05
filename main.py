@@ -16,7 +16,7 @@ WIDTH = 800  #width of the game window
 HEIGHT = 600  #height of the game window
 FPS = 60  #frames per second
 BACKGROUND = (0, 0, 0)  #black background
-ALIEN_SHOTS_PER_SECOND = 1.2  #how many shots the aliens fire a second on average
+ALIEN_SHOTS_PER_SECOND = 0.9  #how many shots the aliens fire a second on average, was 1.2 but that felt like too many
 
 
 def main():  #all game code goes in here

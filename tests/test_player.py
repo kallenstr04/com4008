@@ -86,3 +86,34 @@ def test_player_moves_back_straight_away_after_edge(screen_rect):
 
     assert player.rect.x == 30
 
+
+def test_first_shot_is_allowed_straight_away(player):
+    bullet = player.shoot(0)
+
+    assert bullet is not None
+
+
+def test_bullet_starts_at_the_ship_nose(player):
+    bullet = player.shoot(0)
+
+    assert bullet.rect.midbottom == player.rect.midtop
+
+
+def test_second_shot_too_soon_gives_no_bullet(player):
+    player.shoot(0)
+
+    bullet = player.shoot(100)
+
+    assert bullet is None
+
+
+@pytest.mark.parametrize(
+    "second_time, expected",
+    [(399, False), (400, True), (1000, True)],
+    ids=["1ms too soon", "exactly at delay", "long after"],
+
+)
+def test_shot_delay_boundary(player, second_time, expected):
+    player.shoot(0)
+
+    assert player.can_shoot(second_time) == expected

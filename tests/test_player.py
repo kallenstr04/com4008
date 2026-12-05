@@ -117,3 +117,53 @@ def test_shot_delay_boundary(player, second_time, expected):
     player.shoot(0)
 
     assert player.can_shoot(second_time) == expected
+
+
+def test_player_starts_with_3_lives(player):
+    assert player.lives == 3
+
+
+def test_losing_a_life_goes_from_3_to_2_and_respawns(player, screen_rect):
+    player.move(-1, 1.0, screen_rect)
+
+    player.lose_life(1000)
+
+    assert player.lives == 2
+    assert player.rect.center == (400, 560)
+
+
+def test_no_life_lost_while_protected(player):
+    player.lose_life(1000)
+
+    lost = player.lose_life(1500)
+
+    assert lost is False
+    assert player.lives == 2
+
+
+def test_life_can_be_lost_again_when_protection_ends(player):
+    player.lose_life(1000)
+
+    player.lose_life(3000)
+
+    assert player.lives == 1
+
+
+def test_game_over_at_0_lives(player):
+    player.lose_life(0)
+    player.lose_life(5000)
+    player.lose_life(10000)
+
+    assert player.lives == 0
+    assert player.is_game_over()
+
+
+def test_lives_never_go_below_0(player):
+    player.lose_life(0)
+    player.lose_life(5000)
+    player.lose_life(10000)
+
+    lost = player.lose_life(20000)
+
+    assert lost is False
+    assert player.lives == 0

@@ -1,11 +1,15 @@
 import pygame
 import pytest 
 
-from player import Bullet 
+from player import Bullet, Player
 
 @pytest.fixture
 def screen_rect():
     return pygame.Rect(0, 0, 800, 600)
+
+@pytest.fixture
+def player():
+    return Player(pygame.Surface((40, 30)), (400, 560))
 
 
 def test_bullet_moves_up(screen_rect):
@@ -38,3 +42,47 @@ def test_bullet_kept_when_one_pixel_on_screen(screen_rect):
     bullet.update(0.1, screen_rect)
 
     assert len(group) == 1
+
+
+def test_player_moves_left(player, screen_rect):
+    player.move(-1, 0.1, screen_rect)
+
+    assert player.rect.x == 350
+
+
+def test_player_moves_right(player, screen_rect):
+    player.move(1, 0.1, screen_rect)
+
+    assert player.rect.x == 410
+
+
+def test_player_stays_still_with_no_direction(player, screen_rect):
+    player.move(0, 0.1, screen_rect)
+
+    assert player.rect.x == 380
+
+
+def test_player_stops_at_left_edge(screen_rect):
+    player = Player(pygame.Surface((40, 30)), (20, 560))
+
+    player.move(-1, 1.0, screen_rect)
+
+    assert player.rect.left == 0
+
+
+def test_player_stops_at_right_edge(screen_rect):
+    player = Player(pygame.Surface((40, 30)), (780, 560))
+
+    player.move(1, 1.0, screen_rect)
+
+    assert player.rect.right == 800
+
+
+def test_player_moves_back_straight_away_after_edge(screen_rect):
+    player = Player(pygame.Surface((40, 30)), (20, 560))
+    player.move(-1, 1.0, screen_rect)
+
+    player.move(1, 0.1, screen_rect)
+
+    assert player.rect.x == 30
+

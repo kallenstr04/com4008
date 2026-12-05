@@ -1,7 +1,7 @@
 import pygame
 import pytest
 
-from aliens import FleetController, Invader, create_fleet  #brings my code from aliens.py into this file so I can test it
+from aliens import AlienBullet,FleetController, Invader, create_fleet  #brings my code from aliens.py into this file so I can test it
 
 
 @pytest.fixture  #tells pytest this makes something the tests can use
@@ -84,3 +84,18 @@ def test_empty_fleet_does_not_crash(screen_rect):  #failure
     fleet = FleetController(pygame.sprite.Group())  #a fleet with no aliens in it, like when they have all been shot
     fleet.update(elapsed=1.0, screen_rect=screen_rect)  #if this crashes the test fails
 
+
+def test_bullet_moves_down(screen_rect):  #normal
+    bullet = AlienBullet(pygame.Surface((4, 12)), midtop=(100, 100), speed=250)  #a 4x12 bullet starting at y 100
+    bullet.update(elapsed=0.1, screen_rect=screen_rect)  #0.1 of a second passes
+    assert bullet.rect.top == 125  #250 x 0.1 = 25 pixels down so 100 + 25 = 125
+
+
+def test_bullet_removed_when_off_screen(screen_rect):  #boundary
+    bullets = pygame.sprite.Group()
+    bullet = AlienBullet(pygame.Surface((4, 12)), midtop=(100, 495), speed=250)  #starts right at the bottom of the 500 screen
+    bullets.add(bullet)
+
+    bullet.update(elapsed=1.0, screen_rect=screen_rect)  #1 second later its way past the bottom
+
+    assert len(bullets) == 0  #it should have killed itself so the group is empty

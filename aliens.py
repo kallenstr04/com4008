@@ -60,6 +60,22 @@ class Invader(pygame.sprite.Sprite):  #one alien, its a sprite so it can go in a
         self.points = points  #the number of points the alien is worth
 
 
+class AlienBullet(pygame.sprite.Sprite):  #this is the bullet that shoots down at the player
+    def __init__(self,image,midtop, speed=250):
+        super().__init__()  #sets up the sprite part so groups can use it 
+        self.image = image  # the picture of the bullet
+        self.rect = image.get_rect(midtop=midtop)  #the top middle of the bullet goes at midtop so it comes out the bottom of the alien
+        self.speed = speed  #pixels per second
+        self._y = float(self.rect.y)  #exact y position the rect can only hold whole pixels
+
+    def update(self,elapsed, screen_rect):  #called every frame to move bullet
+        self._y += self.speed * elapsed  #move it down
+        self.rect.y = round(self._y)  #puts the rounded number into the rect to get drawn there
+
+        if not self.rect.colliderect(screen_rect):  #if the bullet isnt on the screen anymore
+            self.kill() 
+
+
 def create_fleet(row_designs, columns, origin, gap):  #builds a whole grid of aliens
     fleet = pygame.sprite.Group()  #empty group to hold all the aliens
     origin_x, origin_y = origin  #where the top left alien will start

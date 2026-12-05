@@ -83,6 +83,7 @@ def test_fleet_still_turns_when_outside_invader_is_shot(image, screen_rect):  #b
 def test_empty_fleet_does_not_crash(screen_rect):  #failure
     fleet = FleetController(pygame.sprite.Group())  #a fleet with no aliens in it, like when they have all been shot
     fleet.update(elapsed=1.0, screen_rect=screen_rect)  #if this crashes the test fails
+    assert fleet.fire(pygame.Surface((4, 12))) is None  #no aliens so nobody fires
 
 
 def test_bullet_moves_down(screen_rect):  #normal

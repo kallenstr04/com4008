@@ -1,3 +1,5 @@
+import random
+
 import pygame
 
 #Each alien is drawn from a small grid X = a coloured square . = empty.
@@ -114,4 +116,11 @@ class FleetController:  #it controls the movement of the whole fleet of aliens
         else:
             for invader in self.invaders:  #move each alien by the calculated movement
                 invader.rect.x += movement
+
+    def fire(self, bullet_image):  #makes a random alien shoot a bullet
+        if not self.invaders:  #no aliens left so nobody can shoot
+            return None  #give back nothing
+
+        shooter = random.choice(self.invaders.sprites())  #pick any alien, sprites() turns the group into a list
+        return AlienBullet(bullet_image, shooter.rect.midbottom)  #new bullet coming out the bottom middle of that alien
 

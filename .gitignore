@@ -5,3 +5,8 @@ __pycache__/
 # vscode settings
 .vscode/
 *.code-workspace
+
+.DS_Store
+
+# pytest
+.pytest_cache/

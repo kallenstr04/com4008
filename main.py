@@ -10,6 +10,7 @@ from aliens import (
     create_fleet,
     make_alien_image,
 )
+from player import Player, make_ship_image  #adrians player and ship picture
 
 
 WIDTH = 800  #width of the game window
@@ -44,18 +45,30 @@ def main():  #all game code goes in here
     fleet = FleetController(invaders)  #the controller that moves the whole fleet
     alien_bullets = pygame.sprite.Group()  #holds all the alien bullets on screen
 
+    player = Player(make_ship_image(), (WIDTH // 2, HEIGHT - 40))  #adrians ship in the middle, 40 pixels up from the bottom
+    player_bullets = pygame.sprite.Group()  #holds all the players bullets on screen
+
     running = True  #sets the game to running
     elapsed = 0.0  #time since the last frame, 0 for the very first frame
     while running:  #game loop
+        now = pygame.time.get_ticks()  #time in milliseconds, the player needs it for the shot delay
         for event in pygame.event.get():  #checks everything that happened (keys, mouse, closing)
             if event.type == pygame.QUIT:  #clicked the X
                 running = False
 
-            #TEST ONLY click an alien to kill it, until adrians bullets are joined in
-            if event.type == pygame.MOUSEBUTTONDOWN:  #a mouse click happened
-                for invader in invaders:  #check every alien
-                    if invader.rect.collidepoint(event.pos):  #was the click inside this alien
-                        invader.kill()  #takes it out of the group so its not drawn or moved anymore
+            if event.type == pygame.KEYDOWN and event.key == pygame.K_SPACE:  #space to shoot
+                bullet = player.shoot(now)  #gives back a bullet, or None if its too soon after the last one
+                if bullet is not None:
+                    player_bullets.add(bullet)
+
+        keys = pygame.key.get_pressed()  #which keys are being held down
+        direction = 0
+        if keys[pygame.K_LEFT] or keys[pygame.K_a]:  #left arrow or A
+            direction -= 1
+        if keys[pygame.K_RIGHT] or keys[pygame.K_d]:  #right arrow or D
+            direction += 1
+        player.move(direction, elapsed, screen_rect)  #move the ship, it stops at the edges by itself
+        player_bullets.update(elapsed, screen_rect)  #moves the players bullets up
 
         fleet.update(elapsed, screen_rect)  #move the fleet
 
@@ -70,6 +83,8 @@ def main():  #all game code goes in here
         screen.fill(BACKGROUND)  #wipe the screen black
         invaders.draw(screen)  #the group draws all 55 aliens in one go
         alien_bullets.draw(screen)  #draw the bullets
+        player_bullets.draw(screen)  #draw the players bullets
+        screen.blit(player.image, player.rect)  #draw the ship
         pygame.display.flip()  #show what we drew
         elapsed = clock.tick(FPS) / 1000  #waits so it runs at 60 fps and gives back the seconds since the last frame
 

@@ -92,16 +92,25 @@ def create_fleet(row_designs, columns, origin, gap):  #builds a whole grid of al
 
 
 class FleetController:  #it controls the movement of the whole fleet of aliens
-    def __init__(self, invaders, speed=30, drop=15):
+    def __init__(self, invaders, speed=30, drop=15, speed_step=6, max_speed=400):
         self.invaders = invaders  #the group of aliens to control
-        self.speed = speed  #how fast the fleet moves
-        self.drop = drop  #how far the fleet drops down when it hits the edge 
+        self.start_speed = speed  #the speed at the start so we can add to it later
+        self.speed = speed  #how fast the fleet moves right now
+        self.drop = drop  #how far the fleet drops down when it hits the edge
+        self.speed_step = speed_step  #extra speed for every alien shot
+        self.max_speed = max_speed  #the fastest it can go so its still playable
+        self.start_count = len(invaders)  #how many aliens there were at the start
         self.direction = 1  #1 means moving right, -1 means moving left
-        self._remainder = 0.0  #leftover bit of pixel from last frame 
+        self._remainder = 0.0  #leftover bit of pixel from last frame
+
+    def update_speed(self):  #the fewer aliens left the faster they go
+        shot = self.start_count - len(self.invaders)  #how many have been shot so far
+        self.speed = min(self.start_speed + shot * self.speed_step, self.max_speed)  #add speed for each one shot but never go past max
 
     def update(self, elapsed, screen_rect):  #called every frame to move the fleet
         if not self.invaders:  #no aliens left, an empty group counts as false
             return  #stop here because min() and max() crash on an empty group
+        self.update_speed()  #work out the new speed before moving
         exact_change = self.direction * self.speed * elapsed + self._remainder  #how much the fleet should move this frame
         movement = int(exact_change)  #whole pixels to move
         self._remainder = exact_change - movement  #store the leftover fraction for next frame

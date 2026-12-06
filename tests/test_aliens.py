@@ -71,7 +71,7 @@ def test_fleet_reverses_at_left_edge(image, screen_rect):  #boundary
 def test_fleet_still_turns_when_outside_invader_is_shot(image, screen_rect):  #boundary
     inner = Invader(image, (400, 80), 10)
     outer = Invader(image, (460, 80), 10)
-    fleet = FleetController(pygame.sprite.Group(inner, outer), speed=50, drop=18)
+    fleet = FleetController(pygame.sprite.Group(inner, outer),speed=50, drop=18 ,speed_step=0)
     outer.kill()  #pretend the player shot the outside one
 
     fleet.update(elapsed=1.0, screen_rect=screen_rect)
@@ -112,3 +112,25 @@ def test_fire_comes_from_lowest_alien_in_column(image):  #normal
 
     assert bullet.rect.top == bottom.rect.bottom  #bullet starts at the bottom of the lower alien
     assert bullet.rect.centerx == bottom.rect.centerx  #and in the middle of it
+
+def test_speed_goes_up_when_invaders_are_shot(image):  #normal
+    invaders = pygame.sprite.Group(Invader(image, (0, 0), 10), Invader(image, (50, 0), 10))  #2 aliens
+    fleet = FleetController(invaders, speed=30, speed_step=6)
+    invaders.sprites()[0].kill()  #shoot one of them
+
+    fleet.update_speed()
+
+    assert fleet.speed == 36  #30 + 1 shot x 6 = 36
+
+
+def test_speed_does_not_go_past_max(image):  #boundary
+    invaders = pygame.sprite.Group()
+    for i in range(10):  #make 10 aliens in a row
+        invaders.add(Invader(image, (i * 40, 0), 10))
+    fleet = FleetController(invaders, speed=30, speed_step=100, max_speed=200)
+    for invader in invaders.sprites()[:9]:  #shoot 9 of them
+        invader.kill()
+
+    fleet.update_speed()
+
+    assert fleet.speed == 200  #30 + 9 x 100 would be 930 but it stops at the max of 200
